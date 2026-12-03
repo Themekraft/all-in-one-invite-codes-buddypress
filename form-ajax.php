@@ -25,12 +25,32 @@ function aioic_send_multiple_invites()
         echo wp_json_encode( array( "errors" => __( 'Form submit error. Please contact the site administrator.', 'buddyforms' ) ) );
         die;
     }
+    $user_id = get_current_user_id();
+    $rows    = isset($form_data['invitee']) && is_array($form_data['invitee']) ? $form_data['invitee'] : array();
+
+    // Members can send a limited number of invitations per day (single and multiple invites together).
+    if (function_exists('all_in_one_invite_codes_invites_left_today')) {
+        $emails = 0;
+        foreach (array_keys($rows) as $index) {
+            if (!empty($form_data['email'][$index][0])) {
+                $emails++;
+            }
+        }
+        $left = all_in_one_invite_codes_invites_left_today($user_id);
+        if ($emails > $left) {
+            $message = $left > 0
+                /* translators: %d: number of invitations the member can still send today. */
+                ? sprintf(_n('You can send %d more invitation today.', 'You can send %d more invitations today.', $left, 'all-in-one-invite-codes-buddypress'), $left)
+                : all_in_one_invite_codes_daily_invite_limit_message();
+            wp_send_json(array('error' => esc_html($message)));
+        }
+    }
+
     $invite_count =0;
-    foreach ($form_data['invitee'] as $index=>$value){
+    foreach ($rows as $index=>$value){
         // Get or generate the invite code
         $all_in_one_invite_code = all_in_one_invite_codes_md5();
         $tk_invite_code = sanitize_key( trim( $all_in_one_invite_code ) );
-        $user_id = get_current_user_id();
         $args    = array(
             'post_type'   => 'tk_invite_codes',
             'post_author' => $user_id,
@@ -39,7 +59,14 @@ function aioic_send_multiple_invites()
         );
         $invitee = $form_data['invitee'] [$index][0];
         $email                                                 = $form_data['email'] [$index][0];
-        $generate_codes                                        = $form_data['invite_amount'] [$index][0];
+        $generate_codes                                        = isset($form_data['invite_amount'][$index][0]) ? absint($form_data['invite_amount'][$index][0]) : 0;
+        if (function_exists('all_in_one_invite_codes_limit_generate_codes')) {
+            $generate_codes = all_in_one_invite_codes_limit_generate_codes($generate_codes, $user_id);
+        } elseif (!current_user_can('manage_options')) {
+            $general        = get_option('all_in_one_invite_codes_general');
+            $max            = is_array($general) && isset($general['generate_codes_amount']) && '' !== $general['generate_codes_amount'] ? absint($general['generate_codes_amount']) : 5;
+            $generate_codes = min($generate_codes, $max);
+        }
         $type                                                  =  'any';
         $all_in_one_invite_codes_new_options                   = array();
         $all_in_one_invite_codes_new_options['email']          = sanitize_email( $email );
@@ -85,6 +112,10 @@ function aioic_send_multiple_invites()
                 $json['error'] = __( 'Invite : '.$email.'  could not get send. Please contact the Support.', 'all-in-one-invite-code' );
                 echo json_encode( $json );
                 die();
+            }
+
+            if (function_exists('all_in_one_invite_codes_count_sent_invites')) {
+                all_in_one_invite_codes_count_sent_invites(1, $user_id);
             }
         }
         $invite_count++;
