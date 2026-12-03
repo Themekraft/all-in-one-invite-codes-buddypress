@@ -4,7 +4,7 @@ Tags: registration, invite only, invite codes,
 Requires at least: 4.9
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.8
+Stable tag: 1.0.9-beta.1
 License: GPL 3
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
