@@ -63,7 +63,7 @@ $create_invites_restricted =  isset($all_in_one_invite_codes_buddypress['restric
 
                     <tbody>
                     <?php
-                    $raw = apply_filters( 'bp_invites_member_default_invitation_raw', 1 );
+                    $raw = apply_filters( 'bp_invites_member_default_invitation_raw', 1 ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- BuddyBoss Platform hook: this screen mirrors BuddyBoss' Send Invites template and honors its filter.
                     for ( $i = 0; $i < $raw; $i++ ) {
                         ?>
 

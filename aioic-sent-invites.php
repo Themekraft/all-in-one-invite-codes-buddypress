@@ -26,7 +26,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
         <?php
         $paged = (get_query_var('paged')) ? get_query_var('paged') : 1;
-        $sent_invites_pagination_count = apply_filters( 'sent_invites_pagination_count', 25 );
+        $sent_invites_pagination_count = apply_filters( 'sent_invites_pagination_count', 25 ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- BuddyBoss Platform hook: this screen mirrors BuddyBoss' Sent Invites template and honors its filter.
         $args = array(
             'posts_per_page' => $sent_invites_pagination_count,
             'post_type'      => 'tk_invite_codes',
