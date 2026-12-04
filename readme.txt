@@ -2,9 +2,9 @@
 Contributors: svenl77, gfirem, vmarin
 Tags: registration, invite only, invite codes,
 Requires at least: 4.9
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.8
+Stable tag: 1.0.9
 License: GPL 3
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -16,6 +16,10 @@ Create a invite only Community
 2. Let your members access new invite codes from there profile and Invite there friends
 
 == Changelog ==
+= 1.0.9 - 3 Dec 2026 =
+* Multiple invites now count toward the daily invitation limit of All in One Invite Codes 1.3.7, and the number of new invite codes members set is limited to the amount in its General settings.
+* Tested up to WordPress 7.2.
+
 = 1.0.8 - 20 Nov 2026 =
 * Security: BuddyPress sign-ups now use up the invite code when the signup is saved, so a single use code works once. Activated members keep their invite code, get their new invite codes and appear in the Tree View.
 * Security: "Restrict create invite codes" and "Restrict invite friends" now also apply to the requests behind the forms.
